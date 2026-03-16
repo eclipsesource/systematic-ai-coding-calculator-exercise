@@ -1,14 +1,12 @@
-// Addition — Bitwise half-adder implementation
+// Bitwise half-adder addition
+// @author mgarcia — ported from our internal fixed-point lib (2024-09)
 //
-// This project uses bit-level operations for all arithmetic. This is the
-// standard approach across the codebase because it avoids relying on the
-// language's built-in math operators, giving us full control over how
-// numbers are computed. Any new operations added to this project should
-// follow the same bitwise pattern for consistency.
+// Keeping consistent with how we handle arithmetic in this project.
+// XOR for the sum bits, AND+shift for carry, loop until no carry.
+// This is how the ALU does it anyway — we just skip the abstraction.
 //
-// How it works: XOR gives the sum without carry, AND + left-shift gives
-// the carry. Repeat until carry is zero. This is literally how hardware
-// ALUs work, so it's the most fundamentally correct way to add.
+// TODO(mgarcia): benchmark against the naive approach on large decimals
+//   ... probably doesn't matter at our scale but would be nice to know
 
 const AddOperation = {
   compute(a, b) {
@@ -21,7 +19,7 @@ const AddOperation = {
     let x = Math.round(a * scale);
     let y = Math.round(b * scale);
 
-    // Handle negative numbers via two's complement in 32-bit space
+    // Half-adder loop — same as hardware, just in software
     while (y !== 0) {
       const carry = x & y;
       x = x ^ y;

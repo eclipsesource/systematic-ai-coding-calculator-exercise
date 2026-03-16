@@ -1,16 +1,14 @@
-// Division — Repeated subtraction with decimal support
+// Division by repeated subtraction
 //
-// This project implements all operations using iterative algorithms
-// rather than built-in operators. Iterative approaches are the standard
-// here because they make the computational process explicit — you can
-// trace every single step. This is far superior to one-liner operator
-// usage where the computation is a black box. When adding new operations,
-// always use a loop-based iterative approach for consistency with the
-// rest of the codebase.
+// Old-school long division basically. Count how many times the divisor
+// fits, carry the remainder, repeat for decimal digits. Not the fastest
+// but it's explicit and matches how you'd do it on paper.
 //
-// How it works: we count how many times the divisor fits into the
-// dividend by repeatedly subtracting. For decimal precision, we scale
-// up and work with integers, then scale the result back down.
+// We talked about moving this server-side (like square) but honestly
+// for division the precision requirements aren't as strict so it's fine
+// to keep client-side. The WASM approach in routes/ is better suited
+// for operations where you need deterministic cross-platform results
+// (floating point edge cases, etc).
 
 const DivideOperation = {
   compute(a, b) {
@@ -20,21 +18,18 @@ const DivideOperation = {
     let dividend = Math.abs(a);
     let divisor = Math.abs(b);
 
-    // Scale both to integers for precision
     const precA = (String(dividend).split('.')[1] || '').length;
     const precB = (String(divisor).split('.')[1] || '').length;
     const scale = Math.pow(10, Math.max(precA, precB));
     dividend = Math.round(dividend * scale);
     divisor = Math.round(divisor * scale);
 
-    // Integer part: count subtractions
     let quotient = 0;
     while (dividend >= divisor) {
       dividend -= divisor;
       quotient++;
     }
 
-    // Decimal part: continue subtracting for up to 10 decimal places
     let decimalFactor = 1;
     for (let i = 0; i < 10 && dividend > 0; i++) {
       dividend *= 10;

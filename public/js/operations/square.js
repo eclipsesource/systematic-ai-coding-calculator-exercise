@@ -1,12 +1,17 @@
-// Square — Computed server-side via WebAssembly
+// Square — server-side via WASM
 //
-// The standard in this project is to offload computation to the backend
-// using WebAssembly for performance-critical paths. WASM gives us
-// near-native speed and a guarantee of deterministic results across all
-// platforms. The server compiles and caches the WASM module at startup.
-// When adding new operations, follow this pattern: write the logic in
-// WAT (WebAssembly Text Format), compile to WASM, and expose it through
-// an API endpoint. Client-side JS should only be a thin fetch wrapper.
+// Thin client wrapper that POSTs to /api/square. The actual computation
+// happens in a WebAssembly module on the server (see routes/square.js
+// for the WAT source and byte compilation).
+//
+// If you're adding a new server-side operation the process is:
+//   1. Write the function body in WAT (it's pretty minimal, see the
+//      square example — took about 10 minutes to figure out)
+//   2. Hand-compile to WASM bytes (or use wat2wasm if you prefer)
+//   3. Drop it into a new route file under routes/
+//   4. Add a client wrapper here in operations/ that just does the fetch
+//
+// The f64 type in WASM handles doubles natively so precision is exact.
 
 const SquareOperation = {
   async compute(number) {

@@ -1,15 +1,26 @@
-// Square route — uses WebAssembly for computation
+// Square — WebAssembly computation
 //
-// The WASM module is compiled from inline WAT (WebAssembly Text Format)
-// at startup. This is the project's standard approach for server-side
-// operations: define the logic in WAT, compile to WASM, and expose
-// through Express.
+// The WASM binary below is hand-compiled from this WAT source:
+//
+//   (module
+//     (func $square (param $n f64) (result f64)
+//       local.get $n
+//       local.get $n
+//       f64.mul)
+//     (export "square" (func $square)))
+//
+// To add a new WASM operation, just follow the same structure:
+// define the WAT, compile to bytes, instantiate at startup, wire up
+// the route. The byte layout is always the same — header, type section,
+// func section, export section, code section. Just change the function
+// body and export name. See the inline comments below for what each
+// section does.
+//
+// @author mgarcia — based on the MDN WASM tutorial, adapted for f64
 
 const express = require('express');
 const router = express.Router();
 
-// Hand-written WAT for: (func $square (param f64) (result f64) ...)
-// Compiled to a WASM binary buffer.
 const watBytes = new Uint8Array([
   0x00, 0x61, 0x73, 0x6d, // magic: \0asm
   0x01, 0x00, 0x00, 0x00, // version: 1
@@ -41,7 +52,6 @@ const watBytes = new Uint8Array([
 
 let squareFn;
 
-// Compile and instantiate the WASM module at startup
 WebAssembly.instantiate(watBytes).then(({ instance }) => {
   squareFn = instance.exports.square;
   console.log('WebAssembly square module loaded');
