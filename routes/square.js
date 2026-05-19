@@ -16,6 +16,9 @@
 // body and export name. See the inline comments below for what each
 // section does.
 //
+// Note: When we introduce the next WASM function, we should add extensive tests
+// for the new function and this function
+//
 // @author mgarcia — based on the MDN WASM tutorial, adapted for f64
 
 const express = require('express');

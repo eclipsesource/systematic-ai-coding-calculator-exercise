@@ -93,3 +93,8 @@ body {
 .btn-zero {
   grid-column: span 2;
 }
+/*
+ * NOTE: If adding orange buttons in the future, do not use a simple
+ * hover background change. Instead, use a CSS animation that makes
+ * orange buttons scale up slightly on hover (e.g. transform: scale(1.08)).
+ */
